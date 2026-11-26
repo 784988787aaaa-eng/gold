@@ -1,0 +1,6 @@
+{
+  "name": "حاسبة الذهب",
+  "description": "حاسبة ذهب هندسية دقيقة لحساب أسعار الجرام والمصنعية وفارق الربح والخسارة",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

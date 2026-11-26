@@ -1,0 +1,60 @@
+<resources>
+    <string name="app_name">حاسبة الذهب</string>
+    <string name="action_new_record">سجل جديد</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_records">السجلات</string>
+    <string name="action_share">مشاركة</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_clear_field">مسح الحقل</string>
+    <string name="action_swap_mode">عكس التحويل</string>
+    <string name="action_back">رجوع</string>
+
+    <string name="section_base_inputs">المعطيات الأساسية</string>
+    <string name="section_conversion">التحويل والنتائج</string>
+    <string name="section_profit">حاسبة الفارق والربح</string>
+
+    <string name="label_ounce_usd">الأونصة ($)</string>
+    <string name="label_dollar_local">الدولار (محلي)</string>
+    <string name="label_making_fee">زيادة/مصنعية</string>
+    <string name="label_karat">العيار</string>
+    <string name="karat_unit">عيار %1$d</string>
+
+    <string name="label_weight_grams">الوزن (جرام)</string>
+    <string name="label_amount_local">المبلغ (محلي)</string>
+    <string name="mode_weight_to_amount">جرام ← مبلغ</string>
+    <string name="mode_amount_to_weight">مبلغ ← جرام</string>
+
+    <string name="summary_raw_gram">سعر الجرام (صافي)</string>
+    <string name="summary_gram_with_fee">سعر الجرام (شامل الزيادة)</string>
+    <string name="summary_final_total">الإجمالي النهائي</string>
+    <string name="summary_raw_total">صافي قيمة الذهب اليوم</string>
+
+    <string name="label_old_purchase_price">سعر الشراء القديم</string>
+    <string name="profit_result_label">صافي الفارق</string>
+    <string name="profit_badge">ربح</string>
+    <string name="loss_badge">خسارة</string>
+    <string name="breakeven_badge">تعادل</string>
+
+    <string name="records_title">السجلات المحفوظة</string>
+    <string name="records_empty_title">لا توجد سجلات محفوظة</string>
+    <string name="records_empty_subtitle">احفظ حساباتك للرجوع إليها أو مقارنتها لاحقاً</string>
+    <string name="record_active_badge">نشط</string>
+    <string name="record_unsaved_badge">غير محفوظ</string>
+
+    <string name="dialog_save_title">حفظ السجل</string>
+    <string name="dialog_save_name_label">اسم السجل</string>
+    <string name="dialog_save_name_hint">اتركه فارغاً للاسم التلقائي بالوقت والتاريخ</string>
+    <string name="dialog_save_confirm">حفظ</string>
+    <string name="dialog_cancel">إلغاء</string>
+
+    <string name="dialog_dirty_title">تنبيه</string>
+    <string name="dialog_dirty_message">السجل الحالي غير محفوظ، هل تريد حفظه أولاً؟</string>
+    <string name="dialog_dirty_save_and_open">حفظ وفتح</string>
+    <string name="dialog_dirty_discard">تجاهل التعديل</string>
+
+    <string name="snackbar_saved">تم حفظ السجل بنجاح</string>
+    <string name="snackbar_loaded">تم تحميل السجل</string>
+    <string name="snackbar_deleted">تم حذف السجل</string>
+    <string name="snackbar_new_record">تم فتح سجل جديد (عيار 21)</string>
+    <string name="share_chooser_title">مشاركة نتيجة الحساب</string>
+</resources>
