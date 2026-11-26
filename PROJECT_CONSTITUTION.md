@@ -120,6 +120,6 @@
   - ضبط قواعد `app/proguard-rules.pro` لحماية كيانات Room و DataStore و Serialization.
 - **مسار GitHub Actions (`.github/workflows/release.yml`):**
   - يعمل عند الدفع إلى `main` أو `master`، أو عند دفع وسم `v*`، أو يدوياً (`workflow_dispatch`).
-  - يضبط `JDK 17` و `Gradle Cache` وصلاحيات `gradlew`.
-  - يشغّل اختبارات الوحدة (`testDebugUnitTest`) للتحقق من معادلات `BigDecimal` قبل التجميع.
+  - يضبط `JDK 21` و `Gradle Cache` وصلاحيات `gradlew`.
+  - يشغّل اختبارات الوحدة (`testDebugUnitTest` لـ `GoldCalculatorEngineTest`) للتحقق من معادلات `BigDecimal` قبل التجميع.
   - يقرأ مفتاح التوقيع من أسرار المستودع (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) أو يولّد مفتاح Release مؤقت عبر `keytool` عند غيابها، ثم يبني `assembleRelease` ويسمي الملف `GoldCalc-release.apk` ويرفعه في Artifacts و GitHub Releases.

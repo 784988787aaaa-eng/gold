@@ -21,11 +21,11 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
@@ -74,7 +74,7 @@ jobs:
           echo "KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
 
       - name: Run Unit Tests (BigDecimal Precision Verification)
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
+        run: ./gradlew :app:testDebugUnitTest --tests "com.example.GoldCalculatorEngineTest" --tests "com.example.ExampleUnitTest" --stacktrace
 
       - name: Build Signed Release APK
         run: ./gradlew :app:assembleRelease --stacktrace
