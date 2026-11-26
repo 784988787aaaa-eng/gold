@@ -45,9 +45,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.local.CalculationRecordEntity
 import com.example.domain.ArabicNumberNormalizer
+import com.example.ui.components.AutoFitNumberText
 import com.example.ui.theme.LocalGoldSemanticColors
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
@@ -374,15 +376,14 @@ private fun RecordMetaChip(
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )
-      CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Text(
-          text = value,
-          style = MaterialTheme.typography.labelLarge,
-          color = MaterialTheme.colorScheme.onSurface,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-      }
+      AutoFitNumberText(
+        text = value,
+        baseStyle = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurface,
+        maxFontSize = 13.5.sp,
+        minFontSize = 9.sp,
+        modifier = Modifier.fillMaxWidth(),
+      )
     }
   }
 }

@@ -38,22 +38,21 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.domain.ArabicNumberNormalizer
+import com.example.domain.ConversionMode
+import com.example.ui.components.AutoFitNumberText
 import com.example.ui.components.CompactMetricCell
 import com.example.ui.components.EngineeringSectionCard
 import com.example.ui.components.KaratSegmentedSelector
@@ -115,14 +114,14 @@ fun CalculatorScreen(
             .widthIn(max = 640.dp)
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
       ) {
         // 1. Base Inputs Card (2 compact rows: Ounce+USD, MakingFee+Karat)
         EngineeringSectionCard {
           Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
           ) {
             PrecisionNumericField(
               value = uiState.ouncePriceInput,
@@ -142,7 +141,7 @@ fun CalculatorScreen(
 
           Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
           ) {
             PrecisionNumericField(
@@ -160,11 +159,11 @@ fun CalculatorScreen(
           }
         }
 
-        // 2. Bidirectional Conversion & Summary Readouts Card
+        // 2. Bidirectional Conversion & Wide Non-Truncating Summary Readouts Card
         EngineeringSectionCard {
           Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
             verticalAlignment = Alignment.CenterVertically,
           ) {
             PrecisionNumericField(
@@ -172,15 +171,14 @@ fun CalculatorScreen(
               onValueChange = onWeightChanged,
               label = stringResource(R.string.label_weight_grams),
               testTag = "weight_grams_input",
-              isActiveHighlight =
-                uiState.conversionMode == com.example.domain.ConversionMode.WEIGHT_TO_AMOUNT,
-              modifier = Modifier.weight(1f),
+              isActiveHighlight = uiState.conversionMode == ConversionMode.WEIGHT_TO_AMOUNT,
+              modifier = Modifier.weight(0.39f),
             )
 
             Surface(
               modifier =
                 Modifier
-                  .size(width = 40.dp, height = 50.dp)
+                  .size(width = 36.dp, height = 46.dp)
                   .clip(MaterialTheme.shapes.small)
                   .clickable(onClick = onSwapMode)
                   .testTag("swap_conversion_button"),
@@ -193,7 +191,7 @@ fun CalculatorScreen(
                   imageVector = Icons.Rounded.SwapHoriz,
                   contentDescription = stringResource(R.string.action_swap_mode),
                   tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                  modifier = Modifier.size(20.dp),
+                  modifier = Modifier.size(18.dp),
                 )
               }
             }
@@ -203,37 +201,73 @@ fun CalculatorScreen(
               onValueChange = onAmountChanged,
               label = stringResource(R.string.label_amount_local),
               testTag = "amount_local_input",
-              isActiveHighlight =
-                uiState.conversionMode == com.example.domain.ConversionMode.AMOUNT_TO_WEIGHT,
+              isActiveHighlight = uiState.conversionMode == ConversionMode.AMOUNT_TO_WEIGHT,
+              modifier = Modifier.weight(0.61f),
+            )
+          }
+
+          // Two wide gram price cells (50% / 50%) so neither label nor amount ever clips
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+          ) {
+            CompactMetricCell(
+              label = stringResource(R.string.summary_raw_gram),
+              value = ArabicNumberNormalizer.formatCurrency(uiState.result.rawGramPriceLocal),
+              modifier = Modifier.weight(1f),
+            )
+            CompactMetricCell(
+              label = stringResource(R.string.summary_gram_with_fee),
+              value = ArabicNumberNormalizer.formatCurrency(uiState.result.gramPriceWithFeeLocal),
               modifier = Modifier.weight(1f),
             )
           }
 
+          // Full-width Hero Final Total row + Share button
           Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
           ) {
-            CompactMetricCell(
-              label = stringResource(R.string.summary_raw_gram),
-              value = ArabicNumberNormalizer.formatCurrency(uiState.result.rawGramPriceLocal),
-              modifier = Modifier.weight(0.9f),
-            )
-            CompactMetricCell(
-              label = stringResource(R.string.summary_gram_with_fee),
-              value = ArabicNumberNormalizer.formatCurrency(uiState.result.gramPriceWithFeeLocal),
-              modifier = Modifier.weight(0.95f),
-            )
-            CompactMetricCell(
-              label = stringResource(R.string.summary_final_total),
-              value = ArabicNumberNormalizer.formatCurrency(uiState.result.finalTotalLocal),
-              highlighted = true,
-              modifier = Modifier.weight(1.15f),
-            )
+            Surface(
+              modifier = Modifier.weight(1f).height(42.dp),
+              shape = MaterialTheme.shapes.small,
+              color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+              border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)),
+            ) {
+              Row(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+              ) {
+                Text(
+                  text = stringResource(R.string.summary_final_total),
+                  style =
+                    MaterialTheme.typography.labelMedium.copy(
+                      fontSize = 11.5.sp,
+                      fontWeight = FontWeight.SemiBold,
+                    ),
+                  color = MaterialTheme.colorScheme.onPrimaryContainer,
+                  maxLines = 1,
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                AutoFitNumberText(
+                  text = ArabicNumberNormalizer.formatCurrency(uiState.result.finalTotalLocal),
+                  baseStyle =
+                    MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                  color = MaterialTheme.colorScheme.onPrimaryContainer,
+                  maxFontSize = 17.sp,
+                  minFontSize = 10.sp,
+                  alignment = Alignment.CenterStart,
+                  modifier = Modifier.weight(1f),
+                )
+              }
+            }
+
             Surface(
               modifier =
                 Modifier
-                  .size(width = 40.dp, height = 48.dp)
+                  .size(width = 42.dp, height = 42.dp)
                   .clip(MaterialTheme.shapes.small)
                   .clickable(onClick = onShareClick)
                   .testTag("share_current_button"),
@@ -253,11 +287,11 @@ fun CalculatorScreen(
           }
         }
 
-        // 3. Profit & Loss Difference Row Card (Input + Instant Result side-by-side)
+        // 3. Profit & Loss Difference Row Card (Input + Instant Auto-Fit Result)
         EngineeringSectionCard {
           Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
           ) {
             PrecisionNumericField(
@@ -266,7 +300,7 @@ fun CalculatorScreen(
               label = stringResource(R.string.label_old_purchase_price),
               testTag = "old_purchase_price_input",
               imeAction = ImeAction.Done,
-              modifier = Modifier.weight(0.46f),
+              modifier = Modifier.weight(0.45f),
             )
 
             val profitLoss = uiState.result.profitLoss
@@ -296,15 +330,15 @@ fun CalculatorScreen(
               Surface(
                 modifier =
                   Modifier
-                    .weight(0.54f)
-                    .height(50.dp)
+                    .weight(0.55f)
+                    .height(46.dp)
                     .testTag("profit_loss_summary_card"),
                 shape = MaterialTheme.shapes.small,
                 color = containerColor,
                 border = BorderStroke(1.dp, textColor.copy(alpha = 0.3f)),
               ) {
                 Column(
-                  modifier = Modifier.fillMaxSize().padding(horizontal = 9.dp, vertical = 4.dp),
+                  modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 3.dp),
                   verticalArrangement = Arrangement.Center,
                 ) {
                   Row(
@@ -321,70 +355,61 @@ fun CalculatorScreen(
                         ),
                       color = textColor,
                     )
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                      Text(
-                        text =
-                          "$signPrefix${
-                            ArabicNumberNormalizer.formatPercent(profitLoss.percentChange)
-                          }%",
-                        style =
-                          MaterialTheme.typography.labelSmall.copy(
-                            fontSize = 10.5.sp,
-                            fontWeight = FontWeight.Bold,
-                          ),
-                        color = textColor,
-                      )
-                    }
-                  }
-                  CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    Text(
+                    AutoFitNumberText(
                       text =
                         "$signPrefix${
-                          ArabicNumberNormalizer.formatCurrency(profitLoss.differenceLocal)
-                        }",
-                      style =
-                        MaterialTheme.typography.titleSmall.copy(
-                          fontSize = 14.sp,
-                          fontWeight = FontWeight.Bold,
-                        ),
+                          ArabicNumberNormalizer.formatPercent(profitLoss.percentChange)
+                        }%",
+                      baseStyle =
+                        MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                       color = textColor,
-                      maxLines = 1,
-                      overflow = TextOverflow.Ellipsis,
+                      maxFontSize = 10.5.sp,
+                      minFontSize = 8.5.sp,
+                      alignment = Alignment.CenterStart,
+                      modifier = Modifier.weight(1f),
                     )
                   }
+                  AutoFitNumberText(
+                    text =
+                      "$signPrefix${
+                        ArabicNumberNormalizer.formatCurrency(profitLoss.differenceLocal)
+                      }",
+                    baseStyle =
+                      MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = textColor,
+                    maxFontSize = 14.sp,
+                    minFontSize = 9.sp,
+                    modifier = Modifier.fillMaxWidth(),
+                  )
                 }
               }
             } else {
               Surface(
-                modifier = Modifier.weight(0.54f).height(50.dp),
+                modifier = Modifier.weight(0.55f).height(46.dp),
                 shape = MaterialTheme.shapes.small,
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
                 border = BorderStroke(1.dp, semanticColors.hairlineBorder),
               ) {
                 Column(
-                  modifier = Modifier.fillMaxSize().padding(horizontal = 9.dp, vertical = 4.dp),
+                  modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 3.dp),
                   verticalArrangement = Arrangement.Center,
                 ) {
                   Text(
                     text = stringResource(R.string.summary_raw_total),
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
                     color = semanticColors.mutedText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                   )
-                  CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    Text(
-                      text = ArabicNumberNormalizer.formatCurrency(uiState.result.rawTotalLocal),
-                      style =
-                        MaterialTheme.typography.titleSmall.copy(
-                          fontSize = 14.sp,
-                          fontWeight = FontWeight.SemiBold,
-                        ),
-                      color = MaterialTheme.colorScheme.onSurface,
-                      maxLines = 1,
-                      overflow = TextOverflow.Ellipsis,
-                    )
-                  }
+                  AutoFitNumberText(
+                    text = ArabicNumberNormalizer.formatCurrency(uiState.result.rawTotalLocal),
+                    baseStyle =
+                      MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxFontSize = 14.sp,
+                    minFontSize = 9.sp,
+                    modifier = Modifier.fillMaxWidth(),
+                  )
                 }
               }
             }
@@ -410,18 +435,18 @@ private fun CompactCalculatorTopBar(
   ) {
     Column(modifier = Modifier.fillMaxWidth().statusBarsPadding()) {
       Row(
-        modifier = Modifier.fillMaxWidth().height(50.dp).padding(horizontal = 10.dp),
+        modifier = Modifier.fillMaxWidth().height(46.dp).padding(horizontal = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Row(
           verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(6.dp),
+          horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
           Box(
             modifier =
               Modifier
-                .size(8.dp)
+                .size(7.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primary),
           )
@@ -434,7 +459,7 @@ private fun CompactCalculatorTopBar(
         }
 
         Row(
-          horizontalArrangement = Arrangement.spacedBy(6.dp),
+          horizontalArrangement = Arrangement.spacedBy(5.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
           CompactTopAction(
@@ -491,18 +516,18 @@ private fun CompactTopAction(
   Box(
     modifier =
       modifier
-        .height(48.dp)
+        .height(44.dp)
         .clip(RoundedCornerShape(8.dp))
         .clickable(onClick = onClick),
     contentAlignment = Alignment.Center,
   ) {
     Surface(
-      modifier = Modifier.height(36.dp),
+      modifier = Modifier.height(34.dp),
       shape = RoundedCornerShape(8.dp),
       color = bg,
     ) {
       Row(
-        modifier = Modifier.padding(horizontal = 8.dp),
+        modifier = Modifier.padding(horizontal = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
       ) {
@@ -517,7 +542,7 @@ private fun CompactTopAction(
           text = text,
           style =
             MaterialTheme.typography.labelMedium.copy(
-              fontSize = 11.5.sp,
+              fontSize = 11.sp,
               fontWeight = FontWeight.SemiBold,
             ),
           color = fg,
