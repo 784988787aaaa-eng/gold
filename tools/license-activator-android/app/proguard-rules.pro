@@ -4,6 +4,9 @@
 -keep interface * {
     @androidx.room.Dao *;
 }
+-keepclassmembers class * {
+    @androidx.room.Database *;
+}
 -keep class com.smartledger.activator.data.local.** { *; }
 -keep class com.smartledger.activator.core.** { *; }
 

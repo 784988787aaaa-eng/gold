@@ -92,37 +92,96 @@ jobs:
 
       - name: Setup Release Keystore
         env:
+          ALDAFTAR_KEYSTORE_BASE64: ${{ secrets.ALDAFTAR_KEYSTORE_BASE64 }}
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS_INPUT: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD_INPUT: ${{ secrets.RELEASE_KEY_PASSWORD }}
           KEYSTORE_DEST: "app/aldaftar.keystore"
         run: |
           set -euo pipefail
-          test -n "$KEYSTORE_BASE64"
-          test -n "$STORE_PASSWORD"
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_DEST"
+          B64="${ALDAFTAR_KEYSTORE_BASE64:-${KEYSTORE_BASE64:-}}"
+          if [ -z "$B64" ]; then
+            echo "::error::Missing keystore secret. Add ALDAFTAR_KEYSTORE_BASE64 (or KEYSTORE_BASE64) in GitHub Secrets."
+            exit 1
+          fi
+          if [ -z "$STORE_PASSWORD" ]; then
+            echo "::error::Missing RELEASE_STORE_PASSWORD in GitHub Secrets."
+            exit 1
+          fi
+
+          printf '%s' "$B64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_DEST"
           test -s "$KEYSTORE_DEST"
+
+          if ! keytool -list -keystore "$KEYSTORE_DEST" -storepass "$STORE_PASSWORD" >/tmp/ks_list.txt 2>&1; then
+            echo "::error::Failed to open keystore with RELEASE_STORE_PASSWORD. Verify ALDAFTAR_KEYSTORE_BASE64 and RELEASE_STORE_PASSWORD."
+            cat /tmp/ks_list.txt
+            rm -f /tmp/ks_list.txt
+            exit 1
+          fi
+
+          RESOLVED_ALIAS="$KEY_ALIAS_INPUT"
+          if [ -z "$RESOLVED_ALIAS" ]; then
+            DETECTED_ALIAS="$(grep -i 'PrivateKeyEntry' /tmp/ks_list.txt | head -n1 | cut -d',' -f1 | xargs || true)"
+            if [ -n "$DETECTED_ALIAS" ]; then
+              RESOLVED_ALIAS="$DETECTED_ALIAS"
+              echo "Auto-detected keystore alias from PrivateKeyEntry."
+            else
+              RESOLVED_ALIAS="aldaftar"
+            fi
+          fi
+
+          if ! keytool -list -keystore "$KEYSTORE_DEST" -storepass "$STORE_PASSWORD" -alias "$RESOLVED_ALIAS" >/dev/null 2>&1; then
+            echo "::error::Key alias '$RESOLVED_ALIAS' not found in keystore. Set RELEASE_KEY_ALIAS to one of the aliases below:"
+            grep -i 'Entry' /tmp/ks_list.txt || true
+            rm -f /tmp/ks_list.txt
+            exit 1
+          fi
+          rm -f /tmp/ks_list.txt
+
+          printf '%s' "$RESOLVED_ALIAS" > "$RUNNER_TEMP/release_alias.txt"
+          if [ -n "$KEY_PASSWORD_INPUT" ]; then
+            echo "RELEASE_KEY_PASSWORD is set."
+          else
+            echo "RELEASE_KEY_PASSWORD not set; falling back to RELEASE_STORE_PASSWORD."
+          fi
 
       - name: Run Unit Tests
         run: bash ./gradlew testDebugUnitTest --build-cache --no-daemon
 
       - name: Build Signed Release APK
         env:
-          RELEASE_STORE_FILE: ${{ secrets.RELEASE_STORE_FILE || 'aldaftar.keystore' }}
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS || 'aldaftar' }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID || vars.GOOGLE_CLIENT_ID }}
         run: |
           set -euo pipefail
+          RELEASE_KEY_ALIAS="$(cat "$RUNNER_TEMP/release_alias.txt")"
+          EFFECTIVE_KEY_PASSWORD="${RELEASE_KEY_PASSWORD:-$RELEASE_STORE_PASSWORD}"
           bash ./gradlew assembleRelease \
-            -PRELEASE_STORE_FILE="$RELEASE_STORE_FILE" \
+            -PRELEASE_STORE_FILE="aldaftar.keystore" \
             -PRELEASE_STORE_PASSWORD="$RELEASE_STORE_PASSWORD" \
             -PRELEASE_KEY_ALIAS="$RELEASE_KEY_ALIAS" \
-            -PRELEASE_KEY_PASSWORD="$RELEASE_KEY_PASSWORD" \
+            -PRELEASE_KEY_PASSWORD="$EFFECTIVE_KEY_PASSWORD" \
             --build-cache --stacktrace --parallel --max-workers=4 --no-daemon
+
+          APK_FILE="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' ! -name '*unsigned*' | head -n1 || true)"
+          if [ -z "$APK_FILE" ]; then
+            echo "::error::No signed release APK produced in app/build/outputs/apk/release/."
+            ls -la app/build/outputs/apk/release/ || true
+            exit 1
+          fi
+          echo "Produced signed release APK: $APK_FILE"
+          APKSIGNER="$(find "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n1 || true)"
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs "$APK_FILE"
+          else
+            keytool -printcert -jarfile "$APK_FILE" >/dev/null
+          fi
 
       - name: Cleanup Keystore
         if: always()
-        run: rm -f app/aldaftar.keystore
+        run: rm -f app/aldaftar.keystore "$RUNNER_TEMP/release_alias.txt" /tmp/ks_list.txt
 
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
@@ -133,7 +192,7 @@ jobs:
           retention-days: 7
 
   build-activator:
-    name: Activator App (Isolated — No Main App Secrets)
+    name: Activator App (Random Ephemeral Signed Release)
     runs-on: ubuntu-latest
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -171,11 +230,28 @@ jobs:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
           gradle-home-cache-cleanup: true
 
-      - name: Test & Build Activator App
+      - name: Test & Build Random-Signed Release Activator APK
         if: steps.check.outputs.exists == 'true'
         working-directory: tools/license-activator-android
         run: |
           set -euo pipefail
+          EPHEMERAL_KS="$RUNNER_TEMP/activator-ephemeral.jks"
+          EPHEMERAL_ALIAS="activator"
+          EPHEMERAL_PASS="$(openssl rand -hex 24)"
+          echo "::add-mask::$EPHEMERAL_PASS"
+          trap 'rm -f "$EPHEMERAL_KS"' EXIT
+
+          keytool -genkeypair -noprompt \
+            -keystore "$EPHEMERAL_KS" \
+            -storetype PKCS12 \
+            -alias "$EPHEMERAL_ALIAS" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=AlDaftar Activator, O=SmartLedger, C=SA" \
+            -storepass "$EPHEMERAL_PASS" \
+            -keypass "$EPHEMERAL_PASS"
+
           if [ -f ./gradlew ]; then
             chmod +x ./gradlew
             G="./gradlew"
@@ -183,22 +259,36 @@ jobs:
             chmod +x ../../gradlew
             G="../../gradlew"
           fi
-          bash "$G" -p . testDebugUnitTest assembleDebug assembleRelease --build-cache --no-daemon
+          bash "$G" -p . testDebugUnitTest assembleRelease \
+            -PACTIVATOR_STORE_FILE="$EPHEMERAL_KS" \
+            -PACTIVATOR_STORE_PASSWORD="$EPHEMERAL_PASS" \
+            -PACTIVATOR_KEY_ALIAS="$EPHEMERAL_ALIAS" \
+            -PACTIVATOR_KEY_PASSWORD="$EPHEMERAL_PASS" \
+            --build-cache --no-daemon
 
-      - name: Upload Activator Debug APK
+          APK_FILE="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' ! -name '*unsigned*' | head -n1 || true)"
+          if [ -z "$APK_FILE" ]; then
+            echo "::error::No signed activator release APK produced."
+            ls -la app/build/outputs/apk/release/ || true
+            exit 1
+          fi
+          echo "Produced random-signed activator release APK: $APK_FILE"
+          APKSIGNER="$(find "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n1 || true)"
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs "$APK_FILE"
+          else
+            keytool -printcert -jarfile "$APK_FILE" >/dev/null
+          fi
+
+      - name: Cleanup Ephemeral Activator Keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/activator-ephemeral.jks"
+
+      - name: Upload Activator Signed Release APK
         if: steps.check.outputs.exists == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: activator-debug-apk
-          path: tools/license-activator-android/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: warn
-          retention-days: 7
-
-      - name: Upload Activator Release APK (Unsigned)
-        if: steps.check.outputs.exists == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: activator-release-unsigned-apk
+          name: activator-release-signed-apk
           path: tools/license-activator-android/app/build/outputs/apk/release/*.apk
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 7
