@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مُفعِّل الدفتر الذكي</string>
+    <string name="app_subtitle">أداة المالك المستقلة • أوفلاين 100%</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_issue">إصدار</string>
+    <string name="nav_history">السجل</string>
+    <string name="nav_verify">فحص</string>
+    <string name="nav_keys">المفاتيح</string>
+
+    <!-- Lock screen -->
+    <string name="lock_setup_title">إعداد قفل المالك</string>
+    <string name="lock_setup_subtitle">أنشئ رمز PIN من 4 إلى 8 أرقام لحماية مفاتيح التوقيع وسجل العملاء على هذا الهاتف.</string>
+    <string name="lock_setup_confirm_title">تأكيد رمز PIN</string>
+    <string name="lock_setup_confirm_subtitle">أعد إدخال نفس رمز PIN للتأكيد.</string>
+    <string name="lock_enter_title">تطبيق المالك مقفل</string>
+    <string name="lock_enter_subtitle">أدخل رمز PIN أو استخدم البصمة للمتابعة.</string>
+    <string name="lock_biometric_btn">فتح بالبصمة / قفل الجهاز</string>
+    <string name="lock_biometric_title">فتح مُفعِّل الدفتر الذكي</string>
+    <string name="lock_biometric_subtitle">تحقق من هويتك للوصول إلى مفاتيح التوقيع</string>
+    <string name="lock_biometric_cancel">استخدام رمز PIN</string>
+    <string name="lock_pin_mismatch">الرمزان غير متطابقين، حاول مرة أخرى</string>
+    <string name="lock_pin_too_short">يجب أن يتكون الرمز من 4 أرقام على الأقل</string>
+    <string name="lock_pin_wrong">رمز PIN غير صحيح</string>
+    <string name="lock_lockout_msg">محاولات خاطئة متكررة. حاول بعد %1$d ثانية</string>
+    <string name="lock_btn_continue">متابعة</string>
+    <string name="lock_btn_save">حفظ الرمز</string>
+    <string name="lock_btn_unlock">فتح</string>
+    <string name="lock_offline_badge">يعمل بدون إنترنت • محمي بمنع التصوير</string>
+
+    <!-- Issue screen -->
+    <string name="issue_title">إصدار تفعيل النسخة الكاملة</string>
+    <string name="issue_active_key_label">المفتاح النشط: %1$s</string>
+    <string name="issue_no_key_title">لا يوجد مفتاح توقيع نشط بعد</string>
+    <string name="issue_no_key_desc">انتقل إلى تبويب «المفاتيح» لتوليد مفتاح جديد أو استيراد مفتاحك الخاص أولاً.</string>
+    <string name="issue_go_to_keys">الانتقال إلى المفاتيح</string>
+    <string name="issue_device_code_label">رمز جهاز العميل</string>
+    <string name="issue_device_code_placeholder">SLD-XXXX-XXXX-XXXX</string>
+    <string name="issue_device_valid">رمز الجهاز سليم ومطابق لفحص التحقق ✓</string>
+    <string name="issue_device_invalid">تأكد من الرمز: توجد خانة خاطئة أو ناقصة</string>
+    <string name="issue_scan_qr">مسح QR</string>
+    <string name="issue_paste">لصق</string>
+    <string name="issue_customer_name">اسم العميل / المحل (مستحسن)</string>
+    <string name="issue_customer_phone">رقم هاتف / واتساب العميل (اختياري)</string>
+    <string name="issue_receipt_ref">رقم الإيصال / الحوالة (اختياري)</string>
+    <string name="issue_notes">ملاحظات داخلية (اختياري)</string>
+    <string name="issue_primary_btn">إصدار تفعيل النسخة الكاملة</string>
+    <string name="issue_result_title">تم الإصدار والتحقق الذاتي بنجاح ✓</string>
+    <string name="issue_result_subtitle">النسخة الكاملة (مدى الحياة) • معرّف: %1$s</string>
+    <string name="issue_action_copy">نسخ الرمز</string>
+    <string name="issue_action_whatsapp">إرسال واتساب</string>
+    <string name="issue_action_slic">ملف .slic</string>
+    <string name="issue_action_qr">عرض QR</string>
+    <string name="issue_clear_form">إصدار جديد</string>
+    <string name="issue_qr_scan_prompt">وجّه الكاميرا نحو رمز QR لجهاز العميل</string>
+    <string name="issue_camera_permission_denied">يلزم إذن الكاميرا لمسح رمز QR</string>
+    <string name="issue_privacy_note">بيانات العميل تُحفظ في سجل هاتفك فقط ولا تدخل داخل رمز التفعيل.</string>
+
+    <!-- History screen -->
+    <string name="history_title">سجل العملاء والتراخيص</string>
+    <string name="history_count">الإجمالي: %1$d ترخيص</string>
+    <string name="history_search_placeholder">بحث بالاسم أو الهاتف أو رمز الجهاز أو المرجع...</string>
+    <string name="history_empty">لا توجد تراخيص مصدّرة بعد</string>
+    <string name="history_search_empty">لا توجد نتائج مطابقة للبحث</string>
+    <string name="history_export_backup">نسخ احتياطي مشفّر</string>
+    <string name="history_import_backup">استعادة نسخة مشفّرة</string>
+    <string name="history_unnamed_customer">عميل بدون اسم</string>
+    <string name="history_ref_prefix">مرجع: %1$s</string>
+    <string name="history_delete">حذف</string>
+    <string name="history_delete_confirm_title">حذف السجل؟</string>
+    <string name="history_delete_confirm_body">سيُحذف هذا السجل من جهاز المالك فقط ولن يتوقف تفعيل العميل.</string>
+
+    <!-- Verify screen -->
+    <string name="verify_title">فحص والتحقق من رمز تفعيل</string>
+    <string name="verify_subtitle">الصق أي رمز تفعيل أو استورد ملف .slic لفحص التوقيع ومطابقته مع رمز الجهاز.</string>
+    <string name="verify_token_label">رمز التفعيل المراد فحصه</string>
+    <string name="verify_expected_device_label">رمز الجهاز المتوقع (اختياري للمطابقة)</string>
+    <string name="verify_external_key_label">مفتاح عام خارجي PEM (اختياري)</string>
+    <string name="verify_btn">فحص الرمز الآن</string>
+    <string name="verify_import_slic">استيراد .slic</string>
+    <string name="verify_valid_title">الرمز سليم وصالح ✓</string>
+    <string name="verify_invalid_title">الرمز غير صالح ✗</string>
+
+    <!-- Keys screen -->
+    <string name="keys_title">إدارة مفاتيح التوقيع والأمان</string>
+    <string name="keys_subtitle">المفاتيح الخاصة محفوظة مشفّرة محلياً عبر Android Keystore ولا تغادر الهاتف إلا كنسخة احتياطية مشفّرة بكلمة مرورك.</string>
+    <string name="keys_generate_btn">توليد زوج مفاتيح جديد</string>
+    <string name="keys_import_pem_btn">استيراد مفتاح خاص (.pem)</string>
+    <string name="keys_import_encrypted_btn">استعادة مفتاح مشفّر (.slkey)</string>
+    <string name="keys_export_keyring_btn">نسخ حلقة المفاتيح العامة</string>
+    <string name="keys_share_keyring_btn">تصدير license_local_ec_public.pem</string>
+    <string name="keys_active_badge">نشط</string>
+    <string name="keys_archived_badge">مؤرشف</string>
+    <string name="keys_set_active">تفعيل كافتراضي</string>
+    <string name="keys_copy_public">نسخ العام</string>
+    <string name="keys_share_public">تصدير العام</string>
+    <string name="keys_backup_private">نسخة مشفّرة</string>
+    <string name="keys_fingerprint">البصمة: %1$s</string>
+    <string name="keys_kid_dialog_title">توليد مفتاح توقيع جديد</string>
+    <string name="keys_kid_input_label">معرّف المفتاح (مثال: LOCAL2 أو LOCAL3)</string>
+    <string name="keys_import_pem_title">استيراد مفتاح خاص PKCS#8 (.pem)</string>
+    <string name="keys_passphrase_export_title">تشفير النسخة الاحتياطية</string>
+    <string name="keys_passphrase_import_title">فك تشفير النسخة الاحتياطية</string>
+    <string name="keys_passphrase_label">كلمة المرور (8 أحرف على الأقل)</string>
+    <string name="keys_passphrase_confirm_label">تأكيد كلمة المرور</string>
+    <string name="keys_security_section">أمان تطبيق المالك</string>
+    <string name="keys_biometric_toggle">تفعيل الفتح بالبصمة / قفل الجهاز</string>
+    <string name="keys_change_pin">تغيير رمز PIN</string>
+    <string name="keys_lock_now">قفل التطبيق الآن</string>
+    <string name="keys_empty">لم يتم إنشاء أي مفتاح بعد. ابدأ بتوليد LOCAL2.</string>
+    <string name="keys_warning_banner">تنبيه: انسخ ملف المفتاح العام فقط (license_local_ec_public.pem) إلى التطبيق الرئيسي، واحفظ نسخة .slkey المشفّرة خارج الهاتف.</string>
+
+    <!-- Common -->
+    <string name="btn_confirm">تأكيد</string>
+    <string name="btn_cancel">إلغاء</string>
+    <string name="btn_close">إغلاق</string>
+    <string name="btn_copy">نسخ</string>
+    <string name="btn_share">مشاركة</string>
+    <string name="qr_dialog_title">رمز QR للتفعيل</string>
+    <string name="qr_dialog_subtitle">يمكن للعميل تصويره أو الاحتفاظ به</string>
+    <string name="toast_copied">تم النسخ بنجاح</string>
+    <string name="toast_clipboard_empty">الحافظة فارغة</string>
+    <string name="toast_whatsapp_unavailable">تعذر فتح تطبيق واتساب</string>
+    <string name="toast_file_error">تعذر قراءة أو حفظ الملف</string>
+    <string name="toast_passphrase_short">كلمة المرور يجب أن تكون 8 أحرف على الأقل</string>
+    <string name="toast_passphrase_mismatch">كلمتا المرور غير متطابقتين</string>
+</resources>

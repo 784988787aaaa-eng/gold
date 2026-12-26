@@ -1,22 +1,49 @@
-# R8 / ProGuard rules for Gold Calculator (Room + DataStore + Coroutines)
+# --- Advanced R8 & ProGuard Optimization Flags ---
+-optimizationpasses 5
+-allowaccessmodification
+-dontusemixedcaseclassnames
 
--keepattributes Signature,InnerClasses,EnclosingMethod
--keepattributes *Annotation*
+# --- Defensive Engineering Keeps ---
 
-# Room Database entities and generated implementations
+# Prevent Room entities, DAOs, and Database classes from being renamed or stripped
 -keep class * extends androidx.room.RoomDatabase
 -keep @androidx.room.Entity class *
--keepclassmembers @androidx.room.Entity class * { *; }
--keep @androidx.room.Dao interface *
--keepclassmembers @androidx.room.Dao interface * { *; }
--dontwarn androidx.room.paging.**
+-keep interface * {
+    @androidx.room.Dao *;
+}
+-keepclassmembers class * {
+    @androidx.room.Database *;
+}
 
-# Jetpack DataStore Preferences
--keep class androidx.datastore.** { *; }
--keepclassmembers class * extends androidx.datastore.preferences.protobuf.GeneratedMessageLite { *; }
--dontwarn androidx.datastore.**
+# Keep local database entities intact for Room
+-keep class com.smartledger.aldaftar.data.local.entities.** { *; }
+-keep interface com.smartledger.aldaftar.data.local.dao.** { *; }
 
-# Kotlin Coroutines
--keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}
--keepnames class kotlinx.coroutines.CoroutineExceptionHandler {}
--dontwarn kotlinx.coroutines.**
+# --- Compose and UI State Optimizations ---
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-keepclassmembers class * {
+    @androidx.compose.runtime.Immutable <fields>;
+    @androidx.compose.runtime.Stable <fields>;
+}
+
+# Keep WorkManager and App Startup components from being stripped by R8/Proguard
+-keep class androidx.work.** { *; }
+-keep class androidx.startup.** { *; }
+-keep class * extends androidx.work.ListenableWorker {
+    <init>(***);
+}
+
+# Keep license domain enums/models intact for valueOf/R8 release safety
+-keep class com.smartledger.aldaftar.domain.license.** { *; }
+
+-dontwarn androidx.room.**
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn javax.annotation.**
+-dontwarn javax.annotation.concurrent.**
+-dontwarn com.google.crypto.tink.**
+-dontwarn org.apache.poi.**
+-dontwarn org.apache.commons.**
+
+
+
+

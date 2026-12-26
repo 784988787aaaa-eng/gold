@@ -1,0 +1,9 @@
+# Local private keys and customer issuance records MUST NEVER be committed to Git
+keys/
+data/
+issued/
+*.private.pem
+*.key.pem
+registry.json
+*.slic
+.env

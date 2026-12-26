@@ -1,0 +1,25 @@
+# Local private keys, keystores, backups, and customer registries MUST NEVER be committed to Git
+*.jks
+*.keystore
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.slic
+*.slkey
+*.slreg
+keystore.properties
+local.properties
+keys/
+data/
+issued/
+backups/
+registry.json
+*_backup*.json
+.env
+.gradle/
+build/
+app/build/
+.idea/
+*.iml
