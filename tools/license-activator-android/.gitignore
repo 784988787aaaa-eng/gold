@@ -12,7 +12,7 @@
 keystore.properties
 local.properties
 keys/
-data/
+/data/
 issued/
 backups/
 registry.json

@@ -77,23 +77,33 @@ class SecurityViewModel(
     }
 
     fun handleFailedAttempt() {
+        val attempts = securityManager.incrementFailedAttemptsInMemory()
+        val lockoutUntil = if (attempts >= 5) {
+            val lockoutDurationMs = when (attempts) {
+                5 -> 30_000L
+                6 -> 60_000L
+                else -> 300_000L
+            }
+            (System.currentTimeMillis() + lockoutDurationMs).also {
+                securityManager.setLockoutUntilInMemory(it)
+            }
+        } else {
+            null
+        }
         viewModelScope.launch(Dispatchers.IO) {
-            securityManager.incrementFailedAttempts()
-            val attempts = securityManager.getFailedAttempts()
-            if (attempts >= 5) {
-                val lockoutDurationMs = when (attempts) {
-                    5 -> 30_000L
-                    6 -> 60_000L
-                    else -> 300_000L
-                }
-                securityManager.setLockoutUntil(System.currentTimeMillis() + lockoutDurationMs)
+            securityManager.persistFailedAttempts(attempts)
+            if (lockoutUntil != null) {
+                securityManager.persistLockoutUntil(lockoutUntil)
             }
         }
     }
 
     fun resetFailedAttempts() {
-        viewModelScope.launch(Dispatchers.IO) {
-            securityManager.resetFailedAttempts()
+        val needsWrite = securityManager.clearLockoutStateInMemory()
+        if (needsWrite) {
+            viewModelScope.launch(Dispatchers.IO) {
+                securityManager.persistClearedLockoutState()
+            }
         }
     }
 

@@ -59,18 +59,28 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p app/src/main/assets
-          printf '%s' "$LICENSE_ENDPOINT" > app/src/main/assets/license_endpoint.txt
-          printf '%s\n' "$ACCOUNT_PUBLIC_KEY" > app/src/main/assets/license_account_public.pem
-          printf '%s\n' "$LOCAL_PUBLIC_KEY" > app/src/main/assets/license_local_public.pem
+          if [ -n "$LICENSE_ENDPOINT" ]; then
+            printf '%s\n' "$LICENSE_ENDPOINT" > app/src/main/assets/license_endpoint.txt
+            echo "Injected LICENSE_ENDPOINT into license_endpoint.txt"
+          else
+            echo "Using repository app/src/main/assets/license_endpoint.txt for Google Drive backup."
+          fi
+          if [ -n "$ACCOUNT_PUBLIC_KEY" ]; then
+            printf '%s\n' "$ACCOUNT_PUBLIC_KEY" > app/src/main/assets/license_account_public.pem
+          fi
+          if [ -n "$LOCAL_PUBLIC_KEY" ]; then
+            printf '%s\n' "$LOCAL_PUBLIC_KEY" > app/src/main/assets/license_local_public.pem
+          fi
           if [ -n "$LOCAL_EC_PUBLIC_KEY" ]; then
             printf '%s\n' "$LOCAL_EC_PUBLIC_KEY" > app/src/main/assets/license_local_ec_public.pem
             echo "Injected LOCAL_LICENSE_EC_PUBLIC_KEY into license_local_ec_public.pem"
           else
-            echo "::warning::vars.LOCAL_LICENSE_EC_PUBLIC_KEY not set; keeping repo license_local_ec_public.pem if present."
+            echo "Using repository app/src/main/assets/license_local_ec_public.pem for offline SLK1 licensing."
           fi
           test -s app/src/main/assets/license_endpoint.txt
-          test -s app/src/main/assets/license_account_public.pem
-          test -s app/src/main/assets/license_local_public.pem
+          test -s app/src/main/assets/license_local_ec_public.pem
+          grep -q "BEGIN PUBLIC KEY" app/src/main/assets/license_local_ec_public.pem
+          ! grep -q "PRIVATE KEY" app/src/main/assets/license_local_ec_public.pem
 
       - name: Verify Gradle Wrapper
         run: |

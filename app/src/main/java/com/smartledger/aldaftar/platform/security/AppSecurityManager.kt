@@ -21,6 +21,12 @@ class AppSecurityManager private constructor(context: Context) {
     private var cachedFailedAttempts: Int = 0
 
     @Volatile
+    private var failedAttemptsMutatedInMemory: Boolean = false
+
+    @Volatile
+    private var lockoutUntilMutatedInMemory: Boolean = false
+
+    @Volatile
     private var storageWarmedUp: Boolean = false
 
     private fun initEncryptedPreferences(): SharedPreferences {
@@ -47,8 +53,14 @@ class AppSecurityManager private constructor(context: Context) {
     suspend fun warmupStorage() {
         withContext(Dispatchers.IO) {
             // Touch securePrefs to trigger lazy initialization on IO dispatcher and hydrate memory cache
-            cachedFailedAttempts = securePrefs.getInt(PREF_FAILED_PIN_ATTEMPTS, 0)
-            _lockoutUntilMs.value = securePrefs.getLong(PREF_LOCKOUT_UNTIL_TIMESTAMP, 0L)
+            val diskFailedAttempts = securePrefs.getInt(PREF_FAILED_PIN_ATTEMPTS, 0)
+            val diskLockoutUntil = securePrefs.getLong(PREF_LOCKOUT_UNTIL_TIMESTAMP, 0L)
+            if (!failedAttemptsMutatedInMemory) {
+                cachedFailedAttempts = diskFailedAttempts
+            }
+            if (!lockoutUntilMutatedInMemory) {
+                _lockoutUntilMs.value = diskLockoutUntil
+            }
             storageWarmedUp = true
         }
     }
@@ -65,32 +77,64 @@ class AppSecurityManager private constructor(context: Context) {
         securePrefs.edit().putBoolean(PREF_FAST_PASSCODE_ENABLED, enabled).apply()
     }
 
-    fun getFailedAttempts(): Int = if (storageWarmedUp) cachedFailedAttempts else {
+    fun getFailedAttempts(): Int = if (storageWarmedUp || failedAttemptsMutatedInMemory) cachedFailedAttempts else {
         securePrefs.getInt(PREF_FAILED_PIN_ATTEMPTS, 0).also { cachedFailedAttempts = it }
+    }
+
+    fun incrementFailedAttemptsInMemory(): Int {
+        val next = cachedFailedAttempts + 1
+        cachedFailedAttempts = next
+        failedAttemptsMutatedInMemory = true
+        return next
+    }
+
+    fun persistFailedAttempts(attempts: Int) {
+        securePrefs.edit().putInt(PREF_FAILED_PIN_ATTEMPTS, attempts).apply()
     }
 
     fun incrementFailedAttempts() {
         val next = getFailedAttempts() + 1
         cachedFailedAttempts = next
-        securePrefs.edit().putInt(PREF_FAILED_PIN_ATTEMPTS, next).apply()
+        failedAttemptsMutatedInMemory = true
+        persistFailedAttempts(next)
     }
 
-    fun resetFailedAttempts() {
+    fun clearLockoutStateInMemory(): Boolean {
         val needsWrite = cachedFailedAttempts != 0 || _lockoutUntilMs.value != 0L || !storageWarmedUp
         cachedFailedAttempts = 0
         _lockoutUntilMs.value = 0L
-        if (needsWrite) {
-            securePrefs.edit().remove(PREF_FAILED_PIN_ATTEMPTS).remove(PREF_LOCKOUT_UNTIL_TIMESTAMP).apply()
+        failedAttemptsMutatedInMemory = true
+        lockoutUntilMutatedInMemory = true
+        return needsWrite
+    }
+
+    fun persistClearedLockoutState() {
+        securePrefs.edit().remove(PREF_FAILED_PIN_ATTEMPTS).remove(PREF_LOCKOUT_UNTIL_TIMESTAMP).apply()
+    }
+
+    fun resetFailedAttempts() {
+        if (clearLockoutStateInMemory()) {
+            persistClearedLockoutState()
         }
     }
 
-    fun getLockoutUntil(): Long = if (storageWarmedUp) _lockoutUntilMs.value else {
+    fun getLockoutUntil(): Long = if (storageWarmedUp || lockoutUntilMutatedInMemory) _lockoutUntilMs.value else {
         securePrefs.getLong(PREF_LOCKOUT_UNTIL_TIMESTAMP, 0L).also { _lockoutUntilMs.value = it }
+    }
+
+    fun setLockoutUntilInMemory(timestamp: Long) {
+        _lockoutUntilMs.value = timestamp
+        lockoutUntilMutatedInMemory = true
+    }
+
+    fun persistLockoutUntil(timestamp: Long) {
+        securePrefs.edit().putLong(PREF_LOCKOUT_UNTIL_TIMESTAMP, timestamp).apply()
     }
 
     fun setLockoutUntil(timestamp: Long) {
         _lockoutUntilMs.value = timestamp
-        securePrefs.edit().putLong(PREF_LOCKOUT_UNTIL_TIMESTAMP, timestamp).apply()
+        lockoutUntilMutatedInMemory = true
+        persistLockoutUntil(timestamp)
     }
 
     fun registerListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) =

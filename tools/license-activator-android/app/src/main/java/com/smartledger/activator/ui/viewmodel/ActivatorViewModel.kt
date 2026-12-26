@@ -270,7 +270,9 @@ class ActivatorViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             _isBusy.value = true
             try {
-                val (count, envelope) = repository.exportEncryptedRegistryBackup(passphrase)
+                val backup: Pair<Int, String> = repository.exportEncryptedRegistryBackup(passphrase)
+                val count = backup.first
+                val envelope = backup.second
                 onReady(count, envelope)
                 emitStatus("تم تشفير نسخة السجل ($count ترخيص)")
             } catch (e: Exception) {

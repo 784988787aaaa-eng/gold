@@ -117,12 +117,15 @@ class LicenseCrypto(
 
     private fun decodeBase64Url(segment: String): ByteArray {
         require(BASE64URL_SEGMENT_REGEX.matches(segment)) { "صيغة كود التفعيل غير مكتملة أو غير صالحة" }
-        return runCatching {
-            val normalized = segment.trimEnd('=')
+        val normalized = segment.trimEnd('=')
+        val decoded = runCatching {
             Base64.decode(normalized, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
         }.getOrElse {
             throw IllegalArgumentException("صيغة كود التفعيل غير مكتملة أو غير صالحة")
         }
+        val canonical = Base64.encodeToString(decoded, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+        require(canonical == normalized) { "صيغة كود التفعيل غير مكتملة أو غير صالحة" }
+        return decoded
     }
 
     private fun toDerEcdsaSignature(sig: ByteArray): ByteArray {
@@ -302,13 +305,11 @@ class LicenseCrypto(
         private val LOCAL_EC_KID_REGEX = Regex("^LOCAL[A-Z0-9_-]{1,24}$")
         private val KID_COMMENT_REGEX = Regex("^#\\s*kid\\s*[:=]\\s*(LOCAL[A-Z0-9_-]{1,24})\\s*$", RegexOption.IGNORE_CASE)
 
-        // Development/bootstrap fallback public key ONLY.
-        // Before publishing to Google Play, replace app/src/main/assets/license_local_ec_public.pem
-        // (and update this fallback constant) with the owner's real production ECDSA P-256 PUBLIC key
-        // exported from tools/license-activator-android/ (never put a private key here).
+        // Synced with app/src/main/assets/license_local_ec_public.pem (kid: LOCAL2, SHA-256 fingerprint: 5FD5ADB8B44848F0).
+        // Public key ONLY — private key is held offline by the owner and never committed to Git.
         private const val FALLBACK_LOCAL_EC_PUBLIC_KEY = """
-MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5508ADz4Kv/5UyjfV5VDO3hgfiRA
-IhvR+kxY7Yu5si9U6yk+62nEEwva3sN0KW6zDbVlZCLTzGpE0ZevF6llQQ==
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkF0gIGF5RgKo2CyXZIC5PB+NFUNB
+T6IZ0y8WcJXDuUUl3hyDkYz0uSki+8/4KEOMuGhFws8Za1iyltc1HMPOVw==
 """
 
         private const val FALLBACK_LOCAL_PUBLIC_KEY = """

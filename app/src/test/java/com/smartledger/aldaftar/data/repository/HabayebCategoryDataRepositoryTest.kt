@@ -7,7 +7,7 @@ import com.smartledger.aldaftar.data.local.AppDatabase
 import com.smartledger.aldaftar.data.local.entities.CustomCategory
 import com.smartledger.aldaftar.data.local.entities.HabayebCustomer
 import com.smartledger.aldaftar.data.repository.HabayebCategoryDataRepository.CategorySaveResult
-import com.smartledger.aldaftar.domain.model.FinanceConstants
+import com.smartledger.aldaftar.ui.viewmodel.FinanceConstants
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -29,7 +29,7 @@ class HabayebCategoryDataRepositoryTest {
         database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
             .allowMainThreadQueries()
             .build()
-        categoryRepository = CategoryRepository(database.settingsDao())
+        categoryRepository = CategoryRepository(database.customCategoryDao())
         repo = HabayebCategoryDataRepository(database, categoryRepository)
     }
 
